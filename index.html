@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Vocab Flow - Aesthetic Journal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Gradasi Ungu, Biru, Pink */
+            --bg-gradient: linear-gradient(45deg, #f093fb 0%, #f5576c 30%, #4facfe 70%, #00f2fe 100%);
+            --header-text-gradient: linear-gradient(to right, #6a11cb, #2575fc, #ff00cc);
+            --glass-bg: rgba(255, 255, 255, 0.92);
+            --primary: #6c5ce7;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            margin: 0;
+            padding: 20px env(safe-area-inset-right) 20px env(safe-area-inset-left);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+            background: var(--glass-bg);
+            padding: clamp(15px, 5vw, 35px);
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            backdrop-filter: blur(10px);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 0;
+            background: var(--header-text-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+
+        .search-box {
+            flex-grow: 1;
+            max-width: 400px;
+            padding: 12px 25px;
+            border-radius: 50px;
+            border: 2px solid #ddd;
+            outline: none;
+            font-size: 16px;
+        }
+
+        /* Input Form */
+        .form-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 40px;
+            background: rgba(255,255,255,0.5);
+            padding: 20px;
+            border-radius: 20px;
+        }
+
+        input, select {
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid #ccc;
+            font-size: 15px;
+            outline-color: var(--primary);
+        }
+
+        .btn-add {
+            background: var(--header-text-gradient);
+            color: white;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            border-radius: 12px;
+        }
+
+        .btn-add:hover { opacity: 0.9; transform: scale(1.02); }
+
+        /* Table Styling */
+        .table-wrapper { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-size: 0.75rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f1f1f1;
+            font-size: 0.95rem;
+        }
+
+        .completed-row {
+            background-color: #fafafa;
+            opacity: 0.5;
+            text-decoration: line-through;
+        }
+
+        /* Action Buttons */
+        .actions { display: flex; gap: 8px; }
+
+        .btn-edit { background: #ff9f43; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+        .btn-delete { background: #ff4757; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+
+        /* Responsive Mobile Mode */
+        @media screen and (max-width: 850px) {
+            table, thead, tbody, th, td, tr { display: block; }
+            thead tr { display: none; }
+            tr {
+                margin-bottom: 20px;
+                border: 1px solid #eee;
+                border-radius: 15px;
+                padding: 15px;
+                box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            }
+            td {
+                display: flex;
+                justify-content: space-between;
+                padding: 8px 0;
+                border: none;
+            }
+            td::before {
+                content: attr(data-label);
+                font-weight: 600;
+                color: #555;
+            }
+            .actions { justify-content: flex-end; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Vocab Flow</h1>
+        <input type="text" id="search" class="search-box" placeholder="Cari kosakata..." onkeyup="filterVocab()">
+    </header>
+
+    <div class="form-container">
+        <input type="text" id="v1" placeholder="Vocab (V1)">
+        <input type="text" id="v23" placeholder="V2 & V3">
+        <input type="text" id="mean" placeholder="Makna">
+        <input type="text" id="ex" placeholder="Contoh Kalimat">
+        <select id="lvl">
+            <option>A1</option><option>A2</option><option>B1</option>
+            <option>B2</option><option>C1</option><option>C2</option>
+        </select>
+        <input type="text" id="note" placeholder="Note">
+        <button class="btn-add" onclick="handleAdd()">Simpan</button>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Cek</th><th>Vocab</th><th>V2/V3</th><th>Makna</th><th>Contoh</th><th>Level</th><th>Note</th><th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="vocabBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    let editMode = null;
+
+    function handleAdd() {
+        const fields = ['v1', 'v23', 'mean', 'ex', 'lvl', 'note'];
+        const vals = fields.map(id => document.getElementById(id).value);
+        
+        if(!vals[0] || !vals[2]) return alert("Mohon isi Vocab dan Makna!");
+
+        if (editMode) {
+            // Logika Edit
+            updateRow(editMode, vals);
+            editMode = null;
+            document.querySelector('.btn-add').innerText = "Simpan";
+        } else {
+            // Logika Tambah Baru
+            createRow(vals);
+        }
+        
+        fields.forEach(id => document.getElementById(id).value = '');
+    }
+
+    function createRow(vals) {
+        const tbody = document.getElementById('vocabBody');
+        const row = tbody.insertRow(0);
+        renderRow(row, vals);
+    }
+
+    function renderRow(row, vals) {
+        const labels = ['Status', 'Vocab', 'V2/V3', 'Makna', 'Contoh', 'Level', 'Note', 'Aksi'];
+        const content = [
+            `<input type="checkbox" onchange="toggleDone(this)" style="width:20px; height:20px;">`,
+            `<strong>${vals[0]}</strong>`, vals[1], vals[2], `<em>"${vals[3]}"</em>`,
+            `<span style="background:#eee; padding:3px 8px; border-radius:6px; font-weight:600;">${vals[4]}</span>`,
+            vals[5],
+            `<div class="actions">
+                <button class="btn-edit" onclick="startEdit(this)">Edit</button>
+                <button class="btn-delete" onclick="deleteRow(this)">Hapus</button>
+            </div>`
+        ];
+
+        row.innerHTML = '';
+        content.forEach((html, i) => {
+            const cell = row.insertCell(i);
+            cell.innerHTML = html;
+            cell.setAttribute('data-label', labels[i]);
+        });
+    }
+
+    function deleteRow(btn) {
+        if(confirm("Hapus kata ini?")) btn.closest('tr').remove();
+    }
+
+    function startEdit(btn) {
+        const row = btn.closest('tr');
+        editMode = row;
+        
+        // Ambil data lama (kecuali kolom ceklis dan aksi)
+        const cells = row.cells;
+        document.getElementById('v1').value = cells[1].innerText;
+        document.getElementById('v23').value = cells[2].innerText;
+        document.getElementById('mean').value = cells[3].innerText;
+        document.getElementById('ex').value = cells[4].innerText.replace(/"/g, '');
+        document.getElementById('lvl').value = cells[5].innerText;
+        document.getElementById('note').value = cells[6].innerText;
+
+        document.querySelector('.btn-add').innerText = "Update Kata";
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateRow(row, vals) {
+        renderRow(row, vals);
+    }
+
+    function toggleDone(cb) {
+        const row = cb.closest('tr');
+        const tbody = document.getElementById('vocabBody');
+        if(cb.checked) {
+            row.classList.add('completed-row');
+            tbody.appendChild(row);
+        } else {
+            row.classList.remove('completed-row');
+            tbody.prepend(row);
+        }
+    }
+
+    function filterVocab() {
+        const q = document.getElementById('search').value.toLowerCase();
+        document.querySelectorAll('#vocabBody tr').forEach(row => {
+            row.style.display = row.innerText.toLowerCase().includes(q) ? '' : 'none';
+        });
+    }
+</script>
+
+</body>
+</html>
